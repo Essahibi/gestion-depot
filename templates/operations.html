@@ -3,34 +3,73 @@
 {% block header_title %}🛒 عمليات: {{ tiers.nom }}{% endblock %}
 
 {% block content %}
-<div class="form-card" style="max-width: 600px; margin: 0 auto;">
+<div class="form-card" style="max-width: 700px; margin: 0 auto;">
     <h3>تسجيل عملية بيع أو إرجاع</h3>
-    <form method="POST" class="styled-form">
-        <div class="form-group">
-            <label>المنتج (من مخزونك)</label>
-            <select name="produit_id" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
-                {% for s in stocks %}
-                    {% if s.quantite > 0 %}
-                        <option value="{{ s.produit_id }}">{{ s.produit.produit }} - {{ s.produit.designation }} (المتوفر: {{ s.quantite }})</option>
-                    {% endif %}
-                {% endfor %}
-            </select>
-        </div>
+    
+    <form method="POST" class="styled-form" style="margin-top: 20px;">
         
-        <div class="form-row" style="margin-top: 15px;">
-            <div class="form-group">
-                <label>نوع العملية</label>
-                <select name="type" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
-                    <option value="VENTE">بيع (VENTE)</option>
-                    <option value="RETOUR">إرجاع (RETOUR)</option>
-                </select>
+        <div style="display: flex; gap: 20px; align-items: flex-start;">
+            <!-- العمود الأيسر: الاختيار -->
+            <div style="flex: 1;">
+                <div class="form-group">
+                    <label>المنتج (من مخزونك)</label>
+                    <select name="produit_id" id="produitSelect" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
+                        <option value="">-- اختر منتجاً --</option>
+                        {% for p in produits_data %}
+                            <option value="{{ p.id }}">{{ p.produit }} - {{ p.designation }} (المتوفر: {{ p.quantite }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-row" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label>نوع العملية</label>
+                        <select name="type" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
+                            <option value="VENTE">بيع (VENTE)</option>
+                            <option value="RETOUR">إرجاع (RETOUR)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الكمية</label>
+                        <input type="number" name="quantite" min="1" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>الكمية</label>
-                <input type="number" name="quantite" min="1" required>
+
+            <!-- العمود الأيمن: صورة المنتج -->
+            <div style="flex: 1; text-align: center; background: #f8f9fa; padding: 15px; border-radius: 10px; border: 2px dashed #ccc; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;" id="imageContainer">
+                <div style="font-size: 40px; color: #ccc;">📦</div>
+                <p style="color: #888; margin-top: 10px; font-size: 14px;">اختر منتجاً لعرض صورته</p>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary" style="margin-top: 15px;">💾 تسجيل العملية</button>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 25px; width: 100%; padding: 15px; font-size: 18px;">💾 تسجيل العملية</button>
     </form>
 </div>
+
+<script>
+    // تمرير بيانات المنتجات من Flask إلى الجافاسكريبت
+    const produits = {{ produits_data | tojson }};
+    
+    const select = document.getElementById('produitSelect');
+    const imageContainer = document.getElementById('imageContainer');
+
+    select.addEventListener('change', function() {
+        const produitId = this.value;
+        const produit = produits.find(p => p.id == produitId);
+
+        if (produit) {
+            if (produit.image) {
+                // إذا كان للمنتج صورة، اعرضها
+                imageContainer.innerHTML = `<img src="/static/images/${produit.image}" style="max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px;">`;
+            } else {
+                // إذا لم يكن له صورة، اعرض أيقونة افتراضية
+                imageContainer.innerHTML = `<div style="font-size: 50px;">📦</div><p style="color:#666; margin-top:10px;">لا توجد صورة لهذا المنتج</p>`;
+            }
+        } else {
+            // إذا لم يتم اختيار أي منتج
+            imageContainer.innerHTML = `<div style="font-size: 40px; color: #ccc;">📦</div><p style="color: #888; margin-top: 10px; font-size: 14px;">اختر منتجاً لعرض صورته</p>`;
+        }
+    });
+</script>
 {% endblock %}

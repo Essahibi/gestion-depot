@@ -426,22 +426,39 @@ def operations():
             
             if not stock or stock.quantite < qte: raise ValueError("المخزون غير كافٍ")
 
+            prix_vente_unitaire = stock.prix_promo if stock.prix_promo else produit.prix_promo
+            
             if type_op == "VENTE":
                 stock.quantite -= qte
-                montant = produit.prix_promo * qte
+                montant = prix_vente_unitaire * qte
                 tiers.solde += montant
             else:
                 stock.quantite += qte
-                montant = -(produit.prix_promo * qte)
+                montant = -(prix_vente_unitaire * qte)
                 tiers.solde += montant
 
-            db.session.add(MouvementTiers(tiers_id=tiers_id, produit_id=produit_id, type=type_op, quantite=qte, prix_unitaire=produit.prix_promo, montant=montant))
+            db.session.add(MouvementTiers(tiers_id=tiers_id, produit_id=produit_id, type=type_op, quantite=qte, prix_unitaire=prix_vente_unitaire, montant=montant))
             db.session.commit()
             flash("تمت العملية", "success")
         except Exception as e:
             flash(f"خطأ: {e}", "danger")
         return redirect(url_for("operations", tiers_id=tiers_id))
-    return render_template("operations.html", tiers=tiers, stocks=StockTiers.query.filter_by(tiers_id=tiers_id).all())
+        
+    stocks = StockTiers.query.filter_by(tiers_id=tiers_id).all()
+    
+    # تجهيز قائمة بالمنتجات وبياناتها (بما فيها مسار الصورة) للجافاسكريبت
+    produits_data = []
+    for s in stocks:
+        if s.quantite > 0:
+            produits_data.append({
+                "id": s.produit_id,
+                "produit": s.produit.produit,
+                "designation": s.produit.designation or "",
+                "quantite": s.quantite,
+                "image": s.produit.image or "" # مسار الصورة (أو فارغ)
+            })
+            
+    return render_template("operations.html", tiers=tiers, stocks=stocks, produits_data=produits_data)
 
 # ============ إدارة العملاء والفواتير (بيع مباشر) ============
 @app.route("/clients", methods=["GET", "POST"])
