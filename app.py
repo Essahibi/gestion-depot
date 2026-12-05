@@ -428,6 +428,7 @@ def clients():
         return redirect(url_for("clients"))
     return render_template("clients.html", clients=Client.query.all())
 
+
 @app.route("/facture/nouvelle", methods=["GET", "POST"])
 @login_required
 def nouvelle_facture():
@@ -495,6 +496,18 @@ def creer_admin_si_absent():
         db.session.add(admin)
         db.session.commit()
 
+# ============ API لجلب بيانات المنتج للفاتورة ============
+@app.route("/api/produit/<int:id>")
+@login_required
+def api_produit(id):
+    p = Produit.query.get_or_404(id)
+    return jsonify({
+        "id": p.id, 
+        "produit": p.produit, 
+        "designation": p.designation, 
+        "prix_vente": p.prix_vente, 
+        "image": p.image
+    })
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()

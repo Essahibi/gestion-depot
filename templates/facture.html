@@ -4,9 +4,11 @@
 
 {% block content %}
 <div style="display: flex; gap: 20px; height: calc(100vh - 200px);">
-    <!-- المنتجات -->
+    
+    <!-- قسم المنتجات -->
     <div style="flex: 1; background: white; padding: 20px; border-radius: 12px; overflow-y: auto;">
-        <input type="text" id="searchProduct" placeholder="🔍 بحث..." style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc;">
+        <input type="text" id="searchProduct" placeholder="🔍 بحث..." style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc;">
+        
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px;" id="productGrid">
             {% for p in produits %}
             <div class="product-card" onclick="addToCart({{ p.id }})" style="border: 1px solid #eee; border-radius: 10px; padding: 10px; text-align: center; cursor: pointer;">
@@ -22,9 +24,10 @@
         </div>
     </div>
 
-    <!-- السلة -->
+    <!-- قسم السلة -->
     <div style="width: 400px; background: white; padding: 20px; border-radius: 12px; display: flex; flex-direction: column;">
         <h3>🛒 تفاصيل الفاتورة</h3>
+        
         <div style="display: flex; gap: 10px; margin: 10px 0;">
             <select id="typeFacture" style="flex: 1; padding: 8px; border-radius: 6px;">
                 <option value="VENTE">بيع</option>
@@ -35,6 +38,7 @@
                 <option value="Crédit">آجلة</option>
             </select>
         </div>
+
         <select id="clientId" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc;">
             <option value="">-- زبون نقدي --</option>
             {% for c in clients %}
@@ -42,7 +46,10 @@
             {% endfor %}
         </select>
 
-        <div id="cartItems" style="flex: 1; overflow-y: auto; margin-bottom: 15px;"></div>
+        <!-- حاوية المنتجات المضافة -->
+        <div id="cartItems" style="flex: 1; overflow-y: auto; margin-bottom: 15px;">
+            <p style="text-align: center; color: #aaa;">لم تتم إضافة أي منتج بعد.</p>
+        </div>
 
         <div style="border-top: 2px solid #eee; padding-top: 15px;">
             <div style="font-size: 20px; font-weight: bold; color: #27ae60; text-align: left;">المجموع: <span id="totalAmount">0.00</span> DH</div>
@@ -53,6 +60,7 @@
 
 <script>
     let cart = [];
+
     function addToCart(id) {
         const existing = cart.find(item => item.id === id);
         if (existing) { existing.qte += 1; renderCart(); }
@@ -60,11 +68,17 @@
             fetch(`/api/produit/${id}`).then(res => res.json()).then(data => {
                 cart.push({ id: data.id, name: data.designation || data.produit, prix: data.prix_vente, qte: 1 });
                 renderCart();
-            });
+            }).catch(err => alert("خطأ في جلب بيانات المنتج"));
         }
     }
+
     function renderCart() {
         const container = document.getElementById('cartItems');
+        if (cart.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: #aaa;">لم تتم إضافة أي منتج بعد.</p>';
+            document.getElementById('totalAmount').innerText = "0.00";
+            return;
+        }
         container.innerHTML = '';
         let total = 0;
         cart.forEach((item, index) => {
@@ -83,8 +97,10 @@
         });
         document.getElementById('totalAmount').innerText = total.toFixed(2);
     }
+
     function updateQte(index, val) { cart[index].qte = parseInt(val) || 1; renderCart(); }
     function removeItem(index) { cart.splice(index, 1); renderCart(); }
+
     function saveFacture() {
         if (cart.length === 0) return alert("السلة فارغة!");
         const data = {
@@ -102,6 +118,7 @@
             else { alert("خطأ: " + res.message); }
         });
     }
+
     document.getElementById('searchProduct').addEventListener('keyup', function() {
         const val = this.value.toLowerCase();
         document.querySelectorAll('.product-card').forEach(card => {
