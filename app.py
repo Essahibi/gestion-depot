@@ -499,6 +499,37 @@ def liste_factures():
     factures = Facture.query.order_by(Facture.date_facture.desc()).all()
     return render_template("liste_factures.html", factures=factures)
 
+# ============ تغيير كلمة السر ============
+@app.route("/changer_mot_de_passe", methods=["GET", "POST"])
+@login_required
+def changer_mot_de_passe():
+    if request.method == "POST":
+        ancien_mdp = request.form["ancien_mdp"]
+        nouveau_mdp = request.form["nouveau_mdp"]
+        confirmation = request.form["confirmation"]
+
+        # 1. التحقق من كلمة السر القديمة
+        if not current_user.check_password(ancien_mdp):
+            flash("كلمة السر القديمة غير صحيحة", "danger")
+            return redirect(url_for("changer_mot_de_passe"))
+
+        # 2. التحقق من تطابق كلمتي السر الجديدتين
+        if nouveau_mdp != confirmation:
+            flash("كلمتا السر الجديدتان غير متطابقتين", "danger")
+            return redirect(url_for("changer_mot_de_passe"))
+
+        # 3. التحقق من طول كلمة السر
+        if len(nouveau_mdp) < 4:
+            flash("كلمة السر الجديدة يجب أن تكون 4 أحرف على الأقل", "danger")
+            return redirect(url_for("changer_mot_de_passe"))
+
+        # 4. حفظ كلمة السر الجديدة
+        current_user.set_password(nouveau_mdp)
+        db.session.commit()
+        flash("✅ تم تغيير كلمة السر بنجاح!", "success")
+        return redirect(url_for("dashboard"))
+
+    return render_template("changer_mdp.html")
 
 # ============ عرض تفاصيل فاتورة معينة ============
 @app.route("/facture/<int:id>")

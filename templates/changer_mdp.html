@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}تغيير كلمة السر{% endblock %}
+{% block header_title %}🔐 تغيير كلمة السر{% endblock %}
+
+{% block content %}
+<div class="form-card" style="max-width: 500px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 50px;">🔑</div>
+        <p style="color: #666; margin-top: 10px;">قم بتحديث كلمة السر الخاصة بحسابك لضمان الأمان.</p>
+    </div>
+
+    <form method="POST" class="styled-form">
+        <div class="form-group">
+            <label>كلمة السر القديمة</label>
+            <input type="password" name="ancien_mdp" required placeholder="أدخل كلمة السر الحالية">
+        </div>
+        <div class="form-group">
+            <label>كلمة السر الجديدة</label>
+            <input type="password" name="nouveau_mdp" required placeholder="4 أحرف على الأقل">
+        </div>
+        <div class="form-group">
+            <label>تأكيد كلمة السر الجديدة</label>
+            <input type="password" name="confirmation" required placeholder="أعد كتابة كلمة السر الجديدة">
+        </div>
+        <div class="form-actions" style="margin-top: 20px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">💾 حفظ التغييرات</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

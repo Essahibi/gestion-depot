@@ -36,9 +36,10 @@
                     <a href="{{ url_for('solde_tiers', id=current_user.tiers_id) }}" class="nav-item">📊 كشف الحساب</a>
                 {% endif %}
             </nav>
-            <div class="sidebar-footer">
-                <a href="{{ url_for('logout') }}" class="btn-logout-sidebar">🚪 خروج</a>
-            </div>
+      <div class="sidebar-footer">
+    <a href="{{ url_for('changer_mot_de_passe') }}" class="nav-item" style="margin-bottom: 10px;">🔐 تغيير كلمة السر</a>
+    <a href="{{ url_for('logout') }}" class="btn-logout-sidebar">🚪 خروج</a>
+</div>
         </aside>
 
         <!-- المحتوى الرئيسي -->
