@@ -509,8 +509,28 @@ code {
 body { margin: 0; background: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
 .app-container { display: flex; height: 100vh; overflow: hidden; }
 
+/* زر القائمة (يظهر فقط في الهواتف) */
+.menu-toggle {
+    display: none;
+    background: #1f4e79;
+    color: white;
+    border: none;
+    font-size: 24px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
 /* الشريط الجانبي */
-.sidebar { width: 250px; background: #1f4e79; color: white; display: flex; flex-direction: column; }
+.sidebar { 
+    width: 250px; 
+    background: #1f4e79; 
+    color: white; 
+    display: flex; 
+    flex-direction: column; 
+    transition: transform 0.3s ease;
+    z-index: 100;
+}
 .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
 .sidebar-header h2 { margin: 0; font-size: 20px; }
 .sidebar-header p { margin: 5px 0 0; font-size: 14px; opacity: 0.8; }
@@ -531,12 +551,29 @@ body { margin: 0; background: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
 
 .content-wrapper { flex: 1; overflow-y: auto; padding: 30px; }
 
-@media print {
-    .sidebar, .topbar, .btn, .btn-secondary-dark, .btn-logout-sidebar {
-        display: none !important;
+/* ============ التصميم المتجاوب للهواتف (Mobile) ============ */
+@media (max-width: 768px) {
+    .menu-toggle { display: block; }
+    
+    .sidebar {
+        position: fixed;
+        top: 0;
+        right: -250px; /* يختبئ خارج الشاشة */
+        height: 100vh;
+        transform: translateX(0);
     }
-    .app-container { display: block; height: auto; }
-    .main-content { overflow: visible; }
-    .content-wrapper { padding: 0; }
-    body { background: white; }
+    
+    .sidebar.active {
+        transform: translateX(-250px); /* ينزلق للداخل */
+    }
+    
+    .topbar { padding: 10px 15px; }
+    .topbar-brand { font-size: 16px; }
+    .topbar-user span { font-size: 12px; }
+    .content-wrapper { padding: 15px; }
+    
+    /* تحسين الجداول والنماذج في الهواتف */
+    .table-wrapper { overflow-x: auto; }
+    .form-card { padding: 15px; }
+    .cards-grid { grid-template-columns: 1fr !important; }
 }

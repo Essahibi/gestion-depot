@@ -9,7 +9,7 @@
 <body>
     <div class="app-container">
         <!-- الشريط الجانبي -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <h2>📦 Gestion</h2>
                 <p>{{ current_user.username }}</p>
@@ -26,28 +26,32 @@
                     <div class="nav-section">🏢 الوسطاء (Tiers)</div>
                     <a href="{{ url_for('gerer_tiers') }}" class="nav-item">👥 إدارة الوسطاء</a>
                     
-                <div class="nav-section">👤 العملاء والمبيعات</div>
-<a href="{{ url_for('clients') }}" class="nav-item">👥 إدارة العملاء</a>
-<a href="{{ url_for('nouvelle_facture') }}" class="nav-item">🧾 فاتورة جديدة</a>
-<a href="{{ url_for('liste_factures') }}" class="nav-item">📋 قائمة الفواتير</a>
+                    <div class="nav-section">👤 العملاء والمبيعات</div>
+                    <a href="{{ url_for('clients') }}" class="nav-item">👥 إدارة العملاء</a>
+                    <a href="{{ url_for('nouvelle_facture') }}" class="nav-item">🧾 فاتورة جديدة</a>
+                    <a href="{{ url_for('liste_factures') }}" class="nav-item">📋 قائمة الفواتير</a>
                 {% else %}
                     <a href="{{ url_for('dashboard') }}" class="nav-item">🏠 لوحة التحكم</a>
                     <a href="{{ url_for('operations', tiers_id=current_user.tiers_id) }}" class="nav-item">🛒 تسجيل بيع</a>
                     <a href="{{ url_for('solde_tiers', id=current_user.tiers_id) }}" class="nav-item">📊 كشف الحساب</a>
                 {% endif %}
             </nav>
-      <div class="sidebar-footer">
-    <a href="{{ url_for('changer_mot_de_passe') }}" class="nav-item" style="margin-bottom: 10px;">🔐 تغيير كلمة السر</a>
-    <a href="{{ url_for('logout') }}" class="btn-logout-sidebar">🚪 خروج</a>
-</div>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('changer_mot_de_passe') }}" class="nav-item" style="margin-bottom: 10px;">🔐 تغيير كلمة السر</a>
+                <a href="{{ url_for('logout') }}" class="btn-logout-sidebar">🚪 خروج</a>
+            </div>
         </aside>
 
         <!-- المحتوى الرئيسي -->
         <main class="main-content">
             <header class="topbar">
-                <div class="topbar-brand">{% block header_title %}لوحة التحكم{% endblock %}</div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <!-- زر القائمة للهواتف (يظهر فقط في الشاشات الصغيرة) -->
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <div class="topbar-brand">{% block header_title %}لوحة التحكم{% endblock %}</div>
+                </div>
                 <div class="topbar-user">
-                    <span>👤 {{ current_user.username }} ({{ current_user.role }})</span>
+                    <span>👤 {{ current_user.username }}</span>
                 </div>
             </header>
             
@@ -64,5 +68,23 @@
             </div>
         </main>
     </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        
+        // إغلاق الشريط الجانبي عند النقر خارجها في الهواتف
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.querySelector('.menu-toggle');
+            
+            if (window.innerWidth <= 768 && sidebar.classList.contains('active')) {
+                if (!sidebar.contains(event.target) && !menuBtn.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+    </script>
 </body>
 </html>
