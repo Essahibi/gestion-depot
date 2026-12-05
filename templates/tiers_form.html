@@ -1,19 +1,39 @@
 {% extends "base.html" %}
 {% block title %}تعديل وسيط{% endblock %}
-{% block header_title %}✏️ تعديل بيانات الوسيط{% endblock %}
+{% block header_title %}✏️ تعديل بيانات الوسيط: {{ tiers.nom }}{% endblock %}
 
 {% block content %}
 <div class="form-card" style="max-width: 600px; margin: 0 auto;">
     <form method="POST" class="styled-form">
+        <h3 style="margin-bottom: 20px; color: #1f4e79;">👤 بيانات الوسيط</h3>
         <div class="form-group">
-            <label>اسم الوسيط</label>
+            <label>اسم الوسيط *</label>
             <input type="text" name="nom" value="{{ tiers.nom }}" required>
         </div>
         <div class="form-group">
             <label>رقم الهاتف</label>
             <input type="text" name="telephone" value="{{ tiers.telephone or '' }}">
         </div>
-        <div class="form-actions" style="margin-top: 20px;">
+
+        {% if user %}
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid #eee;">
+        <h3 style="margin-bottom: 20px; color: #1f4e79;">🔐 بيانات الدخول للمنصة</h3>
+        
+        <div class="form-group">
+            <label>اسم المستخدم (Username)</label>
+            <input type="text" name="username" value="{{ user.username }}" required>
+        </div>
+        <div class="form-group">
+            <label>كلمة السر الجديدة (اتركها فارغة إذا لا تريد تغييرها)</label>
+            <input type="password" name="password" placeholder="اتركها فارغة للحفاظ على الكلمة القديمة">
+        </div>
+        {% else %}
+        <div class="alert alert-warning" style="margin-top: 20px;">
+            ⚠️ هذا الوسيط ليس لديه حساب دخول مرتبط. يمكنك إضافته من صفحة إدارة الوسطاء.
+        </div>
+        {% endif %}
+
+        <div class="form-actions" style="margin-top: 25px;">
             <button type="submit" class="btn btn-primary">💾 حفظ التعديلات</button>
             <a href="{{ url_for('gerer_tiers') }}" class="btn btn-secondary-dark">إلغاء</a>
         </div>

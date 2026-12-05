@@ -354,15 +354,41 @@ def modifier_tiers(id):
     if current_user.role != "admin": return redirect(url_for("dashboard"))
     tiers = Tiers.query.get_or_404(id)
     
-    if request.method == "POST":
-        tiers.nom = request.form["nom"]
-        tiers.telephone = request.form.get("telephone")
-        db.session.commit()
-        flash("تم تحديث بيانات الوسيط", "success")
-        return redirect(url_for("gerer_tiers"))
-    
-    return render_template("tiers_form.html", tiers=tiers)
+    # البحث عن حساب المستخدم المرتبط بهذا الوسيط
+    user = Utilisateur.query.filter_by(tiers_id=id).first()
 
+    if request.method == "POST":
+        try:
+            # 1. تحديث بيانات الوسيط
+            tiers.nom = request.form["nom"]
+            tiers.telephone = request.form.get("telephone")
+            
+            # 2. تحديث بيانات الحساب (إذا وُجد)
+            if user:
+                new_username = request.form.get("username", "").strip()
+                new_password = request.form.get("password", "").strip()
+
+                # التحقق من عدم تكرار اسم المستخدم (إذا تم تغييره)
+                if new_username and new_username != user.username:
+                    if Utilisateur.query.filter_by(username=new_username).first():
+                        raise ValueError("اسم المستخدم الجديد موجود مسبقاً")
+                    user.username = new_username
+
+                # تغيير كلمة السر إذا تم إدخال واحدة جديدة
+                if new_password:
+                    if len(new_password) < 4:
+                        raise ValueError("كلمة السر يجب أن تكون 4 أحرف على الأقل")
+                    user.set_password(new_password)
+
+            db.session.commit()
+            flash("✅ تم تحديث بيانات الوسيط وحسابه بنجاح", "success")
+            return redirect(url_for("gerer_tiers"))
+        except ValueError as e:
+            flash(f"خطأ: {e}", "danger")
+        except Exception as e:
+            flash(f"خطأ غير متوقع: {e}", "danger")
+
+    return render_template("tiers_form.html", tiers=tiers, user=user)
 # ============ حذف الوسيط ============
 @app.route("/tiers/supprimer/<int:id>")
 @login_required
