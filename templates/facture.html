@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}فاتورة جديدة{% endblock %}
+{% block header_title %}🧾 فاتورة جديدة{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 20px; height: calc(100vh - 200px);">
+    <!-- المنتجات -->
+    <div style="flex: 1; background: white; padding: 20px; border-radius: 12px; overflow-y: auto;">
+        <input type="text" id="searchProduct" placeholder="🔍 بحث..." style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px;" id="productGrid">
+            {% for p in produits %}
+            <div class="product-card" onclick="addToCart({{ p.id }})" style="border: 1px solid #eee; border-radius: 10px; padding: 10px; text-align: center; cursor: pointer;">
+                {% if p.image %}
+                    <img src="{{ url_for('static', filename='images/' + p.image) }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                {% else %}
+                    <div style="font-size: 40px;">📦</div>
+                {% endif %}
+                <h4 style="font-size: 13px; margin: 5px 0;">{{ p.designation or p.produit }}</h4>
+                <p style="color: #2e86de; font-weight: bold;">{{ "%.2f"|format(p.prix_vente) }} DH</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- السلة -->
+    <div style="width: 400px; background: white; padding: 20px; border-radius: 12px; display: flex; flex-direction: column;">
+        <h3>🛒 تفاصيل الفاتورة</h3>
+        <div style="display: flex; gap: 10px; margin: 10px 0;">
+            <select id="typeFacture" style="flex: 1; padding: 8px; border-radius: 6px;">
+                <option value="VENTE">بيع</option>
+                <option value="ACHAT">شراء</option>
+            </select>
+            <select id="statutFacture" style="flex: 1; padding: 8px; border-radius: 6px;">
+                <option value="Payée">نقداً</option>
+                <option value="Crédit">آجلة</option>
+            </select>
+        </div>
+        <select id="clientId" style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc;">
+            <option value="">-- زبون نقدي --</option>
+            {% for c in clients %}
+                <option value="{{ c.id }}">{{ c.nom }}</option>
+            {% endfor %}
+        </select>
+
+        <div id="cartItems" style="flex: 1; overflow-y: auto; margin-bottom: 15px;"></div>
+
+        <div style="border-top: 2px solid #eee; padding-top: 15px;">
+            <div style="font-size: 20px; font-weight: bold; color: #27ae60; text-align: left;">المجموع: <span id="totalAmount">0.00</span> DH</div>
+            <button onclick="saveFacture()" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 12px;">💾 حفظ الفاتورة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    function addToCart(id) {
+        const existing = cart.find(item => item.id === id);
+        if (existing) { existing.qte += 1; renderCart(); }
+        else {
+            fetch(`/api/produit/${id}`).then(res => res.json()).then(data => {
+                cart.push({ id: data.id, name: data.designation || data.produit, prix: data.prix_vente, qte: 1 });
+                renderCart();
+            });
+        }
+    }
+    function renderCart() {
+        const container = document.getElementById('cartItems');
+        container.innerHTML = '';
+        let total = 0;
+        cart.forEach((item, index) => {
+            const sousTotal = item.prix * item.qte;
+            total += sousTotal;
+            container.innerHTML += `
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                    <span>${item.name}</span>
+                    <div>
+                        <input type="number" min="1" value="${item.qte}" onchange="updateQte(${index}, this.value)" style="width: 50px; padding: 5px;">
+                        x ${item.prix} = <strong>${sousTotal.toFixed(2)}</strong>
+                        <button onclick="removeItem(${index})" style="background: #e74c3c; color: white; border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer;">✖</button>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('totalAmount').innerText = total.toFixed(2);
+    }
+    function updateQte(index, val) { cart[index].qte = parseInt(val) || 1; renderCart(); }
+    function removeItem(index) { cart.splice(index, 1); renderCart(); }
+    function saveFacture() {
+        if (cart.length === 0) return alert("السلة فارغة!");
+        const data = {
+            client_id: document.getElementById('clientId').value,
+            type: document.getElementById('typeFacture').value,
+            statut: document.getElementById('statutFacture').value,
+            lignes: cart.map(item => ({ produit_id: item.id, quantite: item.qte, prix: item.prix }))
+        };
+        fetch('/facture/nouvelle', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        }).then(res => res.json()).then(res => {
+            if (res.success) { alert(`تم حفظ الفاتورة: ${res.numero}`); window.location.reload(); }
+            else { alert("خطأ: " + res.message); }
+        });
+    }
+    document.getElementById('searchProduct').addEventListener('keyup', function() {
+        const val = this.value.toLowerCase();
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.style.display = card.innerText.toLowerCase().includes(val) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

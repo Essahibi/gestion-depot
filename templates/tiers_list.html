@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}إدارة الوسطاء{% endblock %}
+{% block header_title %}🏢 إدارة الوسطاء (Tiers){% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title">قائمة الوسطاء</h2>
+</div>
+
+<!-- نموذج إضافة وسيط -->
+<div class="form-card" style="margin-bottom: 30px;">
+    <h3>➕ إضافة وسيط جديد</h3>
+    <form method="POST" class="styled-form">
+        <div class="form-row">
+            <div class="form-group"><label>اسم الوسيط *</label><input type="text" name="nom" required></div>
+            <div class="form-group"><label>الهاتف</label><input type="text" name="telephone"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label>اسم مستخدم الدخول *</label><input type="text" name="username" required placeholder="مثال: tiers1"></div>
+            <div class="form-group"><label>كلمة السر *</label><input type="password" name="password" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 15px;">💾 إنشاء الحساب</button>
+    </form>
+</div>
+
+<!-- جدول الوسطاء -->
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الرصيد المالي</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in tiers %}
+            <tr>
+                <td><strong>{{ t.nom }}</strong></td>
+                <td>{{ t.telephone or '—' }}</td>
+                <td>
+                    {% if t.solde > 0 %}
+                        <span style="color: #c0392b; font-weight: bold;">{{ "%.2f"|format(t.solde) }} DH</span>
+                    {% else %}
+                        <span style="color: #888;">0.00 DH</span>
+                    {% endif %}
+                </td>
+                <td style="display: flex; gap: 5px; flex-wrap: wrap;">
+                    <a href="{{ url_for('livraison_tiers', id=t.id) }}" class="btn btn-primary" style="padding: 5px 10px; font-size: 13px; background: #e67e22;">🚚 تسليم</a>
+                    <a href="{{ url_for('stock_tiers', id=t.id) }}" class="btn btn-primary" style="padding: 5px 10px; font-size: 13px; background: #16a085;">📦 مخزون</a>
+                    <a href="{{ url_for('operations', tiers_id=t.id) }}" class="btn btn-primary" style="padding: 5px 10px; font-size: 13px; background: #27ae60;">🛒 بيع</a>
+                    <a href="{{ url_for('solde_tiers', id=t.id) }}" class="btn btn-primary" style="padding: 5px 10px; font-size: 13px; background: #2e86de;">📊 كشف</a>
+
+<a href="{{ url_for('modifier_tiers', id=t.id) }}" class="btn btn-primary" style="padding: 5px 10px; font-size: 13px; background: #f39c12;">✏️ تعديل</a>
+<a href="{{ url_for('supprimer_tiers', id=t.id) }}" onclick="return confirm('هل أنت متأكد من حذف الوسيط {{ t.nom }}؟')" class="btn btn-primary" style="padding: 5px 10px; font-size: 13px; background: #c0392b;">🗑️ حذف</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}تسليم منتجات للوسيط{% endblock %}
+{% block header_title %}🚚 تسليم منتجات للوسيط: {{ tiers.nom }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 10px; margin-bottom: 20px;">
+    <a href="{{ url_for('gerer_tiers') }}" class="btn btn-secondary-dark">← عودة للوسطاء</a>
+    <a href="{{ url_for('stock_tiers', id=tiers.id) }}" class="btn btn-primary" style="background: #16a085;">📦 عرض مخزون الوسيط</a>
+</div>
+
+<!-- قسم رفع ملف Excel -->
+<div class="form-card" style="margin-bottom: 20px; background: #f0f8ff;">
+    <h3>📄 تحميل معطيات Excel</h3>
+    <p style="font-size: 13px; color: #666; margin-bottom: 10px;">
+        الأعمدة المطلوبة: <code>Produit</code>، <code>Quantite</code>.<br>
+        (اختياري لتحديد أسعار خاصة: <code>prix_promo</code>، <code>prix_vente</code>).
+    </p>
+    <form method="POST" enctype="multipart/form-data" action="{{ url_for('importer_livraison', id=tiers.id) }}">
+        <input type="file" name="file" accept=".xlsx, .xls" required style="padding: 10px; border: 1px dashed #8e44ad; border-radius: 8px;">
+        <button type="submit" class="btn btn-primary" style="background: #8e44ad; margin-top: 10px;">📤 رفع وتسجيل</button>
+    </form>
+</div>
+
+<!-- نموذج التسليم اليدوي -->
+<div class="form-card">
+    <h3>📦 قائمة المنتجات المراد تسليمها</h3>
+    <form method="POST">
+        <div class="table-wrapper">
+            <table class="data-table" id="livraisonTable">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">المنتج (Produit)</th>
+                        <th style="width: 25%;">الوصف (Designation)</th>
+                        <th style="width: 15%;">ثمن التفضيل</th>
+                        <th style="width: 15%;">ثمن البيع</th>
+                        <th style="width: 10%;">الكمية</th>
+                        <th style="width: 10%;">حذف</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button type="button" onclick="addRow()" class="btn btn-primary" style="background: #27ae60;">➕ إضافة سطر</button>
+            <button type="submit" class="btn btn-primary">💾 تسليم الكل للوسيط</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // تمرير بيانات المنتجات من Flask إلى JavaScript
+    const produits = {{ produits_json | tojson }};
+    
+    function addRow(produitId = '', qte = '') {
+        const tbody = document.getElementById('tableBody');
+        const tr = document.createElement('tr');
+        
+        // إنشاء خيارات القائمة المنسدلة
+        let options = '<option value="">-- اختر منتجاً --</option>';
+        produits.forEach(p => {
+            const display = p.designation ? `${p.produit} - ${p.designation}` : p.produit;
+            options += `<option value="${p.id}" ${p.id == produitId ? 'selected' : ''}>${display}</option>`;
+        });
+
+        tr.innerHTML = `
+            <td>
+                <select name="produit_id[]" class="produit-select" required style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                    ${options}
+                </select>
+            </td>
+            <td><input type="text" name="designation[]" readonly style="width:100%; padding:8px; background:#f4f6f9; border:none; border-radius:6px;"></td>
+            <td><input type="number" step="0.01" name="prix_promo[]" class="prix-promo" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;"></td>
+            <td><input type="number" step="0.01" name="prix_vente[]" class="prix-vente" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;"></td>
+            <td><input type="number" name="quantite[]" value="${qte}" min="1" required style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;"></td>
+            <td><button type="button" onclick="this.closest('tr').remove()" style="background: #e74c3c; color: white; border: none; padding: 8px; border-radius: 6px; cursor: pointer;">✖</button></td>
+        `;
+        tbody.appendChild(tr);
+
+        // إضافة مستمع الحدث لتحديث الأسعار والوصف عند اختيار المنتج
+        const select = tr.querySelector('.produit-select');
+        select.addEventListener('change', function() {
+            const p = produits.find(x => x.id == this.value);
+            if (p) {
+                tr.querySelector('input[name="designation[]"]').value = p.designation || '';
+                tr.querySelector('.prix-promo').value = p.prix_promo || '';
+                tr.querySelector('.prix-vente').value = p.prix_vente || '';
+            } else {
+                tr.querySelector('input[name="designation[]"]').value = '';
+                tr.querySelector('.prix-promo').value = '';
+                tr.querySelector('.prix-vente').value = '';
+            }
+        });
+
+        // إذا تم تمرير ID مسبقاً (من الرفع)، نفعل التحديث
+        if (produitId) select.dispatchEvent(new Event('change'));
+    }
+
+    // إضافة سطر افتراضي عند فتح الصفحة
+    window.onload = () => {
+        if (document.getElementById('tableBody').children.length === 0) {
+            addRow();
+        }
+    };
+</script>
+{% endblock %}

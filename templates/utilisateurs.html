@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة الحسابات</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">📦 Gestion Dépôt</div>
+        <div class="topbar-user">
+            <a href="{{ url_for('dashboard') }}" class="btn-link">لوحة التحكم</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">خروج</a>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-card" style="max-width: 600px; margin-bottom: 30px;">
+            <h2 class="page-title">👥 إنشاء حساب جديد</h2>
+            <form method="POST" class="styled-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" name="username" required placeholder="مثال: tiers1">
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة السر</label>
+                        <input type="password" name="password" required placeholder="4 أحرف على الأقل">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>الصلاحية</label>
+                    <select name="role" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
+                        <option value="tiers">طرف ثالث (Tiers)</option>
+                        <option value="admin">مسؤول (Admin)</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">➕ إنشاء</button>
+                </div>
+            </form>
+        </div>
+
+        <h3 class="page-title" style="font-size:20px;">المستخدمون الحاليون</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>اسم المستخدم</th>
+                        <th>الصلاحية</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in utilisateurs %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>
+                            {% if u.role == "admin" %}
+                                <span class="badge" style="background:#c0392b;">مسؤول</span>
+                            {% else %}
+                                <span class="badge">طرف ثالث</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.username != "admin" %}
+                            <a href="{{ url_for('supprimer_utilisateur', id=u.id) }}" 
+                               onclick="return confirm('حذف {{ u.username }}؟')"
+                               class="btn-icon danger">🗑️</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}العملاء{% endblock %}
+{% block header_title %}👥 إدارة العملاء{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title">قائمة العملاء</h2>
+    <a href="{{ url_for('nouvelle_facture') }}" class="btn btn-primary" style="background: #e67e22;">🧾 فاتورة جديدة</a>
+</div>
+
+<div class="form-card" style="margin-bottom: 30px;">
+    <h3>➕ إضافة عميل جديد</h3>
+    <form method="POST" class="styled-form">
+        <div class="form-row">
+            <div class="form-group"><label>الاسم *</label><input type="text" name="nom" required></div>
+            <div class="form-group"><label>الهاتف</label><input type="text" name="telephone"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 15px;">💾 إضافة</button>
+    </form>
+</div>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الرصيد (الديون)</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in clients %}
+            <tr>
+                <td><strong>{{ c.nom }}</strong></td>
+                <td>{{ c.telephone or '—' }}</td>
+                <td>
+                    {% if c.solde > 0 %}
+                        <span style="color: #c0392b; font-weight: bold;">{{ "%.2f"|format(c.solde) }} DH (مدين لنا)</span>
+                    {% else %}
+                        <span style="color: #27ae60; font-weight: bold;">0.00 DH</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-primary" onclick="openPayModal({{ c.id }}, '{{ c.nom }}')" style="padding: 5px 10px; font-size: 13px; background: #27ae60;">💵 تسديد</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- نافذة تسديد الديون -->
+<div id="payModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 30px; border-radius: 12px; width: 400px;">
+        <h3>💵 تسديد دفعة</h3>
+        <form id="payForm" method="POST">
+            <div class="form-group" style="margin-top: 15px;">
+                <label>المبلغ (DH)</label>
+                <input type="number" step="0.01" name="montant" required>
+            </div>
+            <div class="form-group">
+                <label>طريقة الدفع</label>
+                <select name="methode" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc;">
+                    <option value="Espèces">نقداً (Espèces)</option>
+                    <option value="Chèque">شيك (Chèque)</option>
+                    <option value="Virement">تحويل (Virement)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>ملاحظة</label>
+                <input type="text" name="note">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">تأكيد</button>
+                <button type="button" class="btn btn-secondary-dark" onclick="closePayModal()" style="flex: 1;">إلغاء</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openPayModal(id, name) {
+        document.getElementById('payForm').action = `/client/payer/${id}`;
+        document.getElementById('payModal').style.display = 'flex';
+    }
+    function closePayModal() {
+        document.getElementById('payModal').style.display = 'none';
+    }
+</script>
+{% endblock %}

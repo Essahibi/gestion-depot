@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>مخزون الطرف الثالث</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">📦 Gestion Dépôt</div>
+        <div class="topbar-user">
+            <a href="{{ url_for('dashboard') }}" class="btn-link">لوحة التحكم</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">خروج</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="page-title">📦 مخزون الطرف الثالث (Tiers)</h2>
+        <p class="page-subtitle">هنا تجد كل ما تبقى من سلع عند الطرف الثالث</p>
+
+        <!-- ملخص إحصائي -->
+        <div class="cards-grid" style="margin-bottom: 30px;">
+            <div class="stat-card" style="border-top: 4px solid #2e86de;">
+                <div class="stat-label">إجمالي القطع المتوفرة</div>
+                <div class="stat-value">{{ total_qte }}</div>
+            </div>
+            <div class="stat-card" style="border-top: 4px solid #27ae60;">
+                <div class="stat-label">القيمة الإجمالية (بثمنك التفضيلي)</div>
+                <div class="stat-value">{{ "%.2f"|format(total_valeur) }} DH</div>
+            </div>
+        </div>
+
+        <!-- جدول المخزون -->
+        {% if produits %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Désignation</th>
+                        <th>Famille</th>
+                        <th>Prix Promo</th>
+                        <th>Prix Vente</th>
+                        <th>Qté Tiers</th>
+                        <th>Copy</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in produits %}
+                    <tr>
+                        <td><code>{{ p.produit }}</code></td>
+                        <td>{{ p.designation or '—' }}</td>
+                        <td>{{ p.famille or '—' }}</td>
+                        <td>{{ "%.2f"|format(p.prix_promo) }} DH</td>
+                        <td>{{ "%.2f"|format(p.prix_vente) }} DH</td>
+                        <td><strong style="color:#2e86de;">{{ p.quantite_tiers }}</strong></td>
+                        <td>
+                            <button class="btn-icon copy-btn" style="border:none; cursor:pointer;" onclick="copyRow(this)">📋</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>لا توجد سلع متوفرة حالياً عند الطرف الثالث.</p>
+        </div>
+        {% endif %}
+    </main>
+
+    <script>
+        function copyRow(btn) {
+            const row = btn.closest('tr');
+            const cells = Array.from(row.cells).slice(0, 6).map(c => c.textContent.trim());
+            const textToCopy = cells.join(' | ');
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                btn.textContent = '✅';
+                setTimeout(() => btn.textContent = '📋', 1500);
+            });
+        }
+    </script>
+</body>
+</html>

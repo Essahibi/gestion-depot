@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion Dépôt{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- الشريط الجانبي -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>📦 Gestion</h2>
+                <p>{{ current_user.username }}</p>
+            </div>
+            <nav class="sidebar-nav">
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-item">🏠 لوحة التحكم</a>
+                    
+                    <div class="nav-section">📦 المنتجات</div>
+                    <a href="{{ url_for('produits') }}" class="nav-item">📋 قائمة المنتجات</a>
+                    <a href="{{ url_for('ajouter_produit') }}" class="nav-item">➕ إضافة منتج</a>
+                    <a href="{{ url_for('importer_produits') }}" class="nav-item">📄 استيراد Excel</a>
+                    
+                    <div class="nav-section">🏢 الوسطاء (Tiers)</div>
+                    <a href="{{ url_for('gerer_tiers') }}" class="nav-item">👥 إدارة الوسطاء</a>
+                    
+                    <div class="nav-section">👤 العملاء</div>
+                    <a href="{{ url_for('clients') }}" class="nav-item">👥 إدارة العملاء</a>
+                    <a href="{{ url_for('nouvelle_facture') }}" class="nav-item">🧾 فاتورة جديدة</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-item">🏠 لوحة التحكم</a>
+                    <a href="{{ url_for('operations', tiers_id=current_user.tiers_id) }}" class="nav-item">🛒 تسجيل بيع</a>
+                    <a href="{{ url_for('solde_tiers', id=current_user.tiers_id) }}" class="nav-item">📊 كشف الحساب</a>
+                {% endif %}
+            </nav>
+            <div class="sidebar-footer">
+                <a href="{{ url_for('logout') }}" class="btn-logout-sidebar">🚪 خروج</a>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-brand">{% block header_title %}لوحة التحكم{% endblock %}</div>
+                <div class="topbar-user">
+                    <span>👤 {{ current_user.username }} ({{ current_user.role }})</span>
+                </div>
+            </header>
+            
+            <div class="content-wrapper">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

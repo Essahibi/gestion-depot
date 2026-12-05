@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل حركة</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">📦 Gestion Dépôt</div>
+        <div class="topbar-user">
+            <a href="{{ url_for('dashboard') }}" class="btn-link">لوحة التحكم</a>
+            <span>👤 {{ current_user.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">خروج</a>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-card">
+            <h2 class="page-title">🛒 تسجيل بيع أو إرجاع</h2>
+            <form method="POST" class="styled-form">
+                <div class="form-group">
+                    <label>المنتج</label>
+                    <select name="produit_id" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
+                        <option value="">-- اختر منتجاً --</option>
+                        {% for p in produits %}
+                            <option value="{{ p.id }}">{{ p.produit }} {% if p.designation %}- {{ p.designation }}{% endif %} (Propre: {{ p.quantite_propre }} | Tiers: {{ p.quantite_tiers }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>نوع الحركة</label>
+                        <select name="type" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
+                            <option value="VENTE">بيع (VENTE)</option>
+                            <option value="RETOUR">إرجاع (RETOUR)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>من أي مستودع؟</label>
+                    {% if current_user.role == 'admin' %}
+<select name="depot" required style="width:100%; padding:12px; border-radius:10px; border:2px solid #e0e6ed;">
+    <option value="Tiers">عند الطرف الثالث (Tiers)</option>
+    <option value="Propre">عندي (Propre)</option>
+</select>
+{% else %}
+<input type="hidden" name="depot" value="Tiers">
+<p style="padding:12px; background:#ecf0f1; border-radius:10px; color:#333;">من مستودعك الخاص (Tiers)</p>
+{% endif %}
+
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>الكمية</label>
+                        <input type="number" name="quantite" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظة (اختياري)</label>
+                        <input type="text" name="note" placeholder="مثال: بيع نقدي / عميل معين">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 تسجيل الحركة</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

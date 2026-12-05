@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرصيد المالي</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">📦 Gestion Dépôt</div>
+        <div class="topbar-user">
+            <a href="{{ url_for('dashboard') }}" class="btn-link">لوحة التحكم</a>
+            <a href="{{ url_for('logout') }}" class="btn-logout">خروج</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="page-title">📊 حالة الرصيد المالي (الطرف الثالث)</h2>
+        
+        <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 30px;">
+            <div class="stat-card" style="border-top: 4px solid #2e86de;">
+                <div class="stat-label">إجمالي المبيعات</div>
+                <div class="stat-value" style="color:#2e86de;">{{ "%.2f"|format(ventes) }} DH</div>
+            </div>
+            <div class="stat-card" style="border-top: 4px solid #e67e22;">
+                <div class="stat-label">إجمالي الإرجاعات</div>
+                <div class="stat-value" style="color:#e67e22;">{{ "%.2f"|format(retours) }} DH</div>
+            </div>
+            <div class="stat-card" style="border-top: 4px solid #27ae60;">
+                <div class="stat-label">إجمالي الدفعات</div>
+                <div class="stat-value" style="color:#27ae60;">{{ "%.2f"|format(paiements) }} DH</div>
+            </div>
+            <div class="stat-card" style="border-top: 4px solid #c0392b; background: #fff5f5;">
+                <div class="stat-label" style="font-weight:bold; color:#c0392b;">الرصيد المتبقي (مطالب به)</div>
+                <div class="stat-value" style="color:#c0392b; font-size:32px;">{{ "%.2f"|format(solde) }} DH</div>
+            </div>
+        </div>
+
+        <h3 class="page-title" style="font-size:20px;">آخر 10 حركات للطرف الثالث</h3>
+        {% if mouvements %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>التاريخ</th>
+                        <th>المنتج</th>
+                        <th>النوع</th>
+                        <th>الكمية</th>
+                        <th>سعر الوحدة</th>
+                        <th>المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in mouvements %}
+                    <tr>
+                        <td>{{ m.id }}</td>
+                        <td>{{ m.date_mouvement.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ m.produit.produit }}</td>
+                        <td>
+                            {% if m.type == "VENTE" %}
+                                <span style="color:#27ae60; font-weight:bold;">بيع</span>
+                            {% else %}
+                                <span style="color:#e67e22; font-weight:bold;">إرجاع</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ m.quantite }}</td>
+                        <td>{{ "%.2f"|format(m.prix_unitaire) }} DH</td>
+                        <td><strong>{{ "%.2f"|format(m.montant) }} DH</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>لا توجد حركات بعد.</p>
+        </div>
+        {% endif %}
+    </main>
+</body>
+</html>

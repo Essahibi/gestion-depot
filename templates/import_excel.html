@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}استيراد Excel{% endblock %}
+{% block header_title %}📄 استيراد المنتجات من Excel{% endblock %}
+
+{% block content %}
+<div class="form-card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <div style="font-size: 50px; margin-bottom: 20px;">📄</div>
+    <p style="color: #666; margin-bottom: 20px; line-height: 1.8;">
+        تأكد من أن الملف يحتوي على الأعمدة التالية (بالفرنسية):
+        <br>
+        <code>produit</code>، <code>designation</code>، <code>famille</code>، <code>prix_promo</code>، <code>prix_vente</code>، <code>quantite</code>
+    </p>
+
+    <form method="POST" enctype="multipart/form-data" class="styled-form">
+        <div class="form-group">
+            <input type="file" name="file" accept=".xlsx, .xls" required style="padding: 15px; border: 2px dashed #2e86de; background: #f0f8ff; cursor: pointer; width: 100%;">
+        </div>
+        <div class="form-actions" style="justify-content: center; margin-top: 20px;">
+            <button type="submit" class="btn btn-primary" style="padding: 15px 30px;">📤 رفع واستيراد</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

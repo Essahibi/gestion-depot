@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}كشف حساب{% endblock %}
+{% block header_title %}📊 كشف حساب: {{ tiers.nom }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+    {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('gerer_tiers') }}" class="btn btn-secondary-dark">← عودة للوسطاء</a>
+    {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary-dark">← لوحة التحكم</a>
+    {% endif %}
+    
+    <button onclick="window.print()" class="btn btn-primary" style="background: #2e86de; padding: 10px 20px;">🖨️ طباعة الكشف</button>
+</div>
+
+<div class="cards-grid" style="margin-bottom: 30px;">
+    <div class="stat-card" style="border-top: 4px solid #c0392b;">
+        <div class="stat-label">الرصيد المتبقي</div>
+        <div class="stat-value" style="font-size: 36px;">{{ "%.2f"|format(tiers.solde) }} DH</div>
+    </div>
+</div>
+
+<div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <!-- سجل المبيعات والمرتجعات -->
+    <div style="flex: 2; min-width: 400px;">
+        <h3>📝 سجل العمليات (المبيعات والمرتجعات)</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>المنتج</th>
+                        <th>النوع</th>
+                        <th>الكمية</th>
+                        <th>المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in mouvements %}
+                    <tr>
+                        <td>{{ m.date_mouvement.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ m.produit.produit }}</td>
+                        <td>
+                            {% if m.type == "VENTE" %}
+                                <span style="color:#c0392b; font-weight:bold;">بيع</span>
+                            {% else %}
+                                <span style="color:#27ae60; font-weight:bold;">إرجاع</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ m.quantite }}</td>
+                        <td><strong>{{ "%.2f"|format(m.montant) }} DH</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="text-align: center; color: #888;">لا توجد حركات مسجلة.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- سجل المدفوعات -->
+    <div style="flex: 1; min-width: 300px;">
+        <h3>💵 سجل المدفوعات</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>المبلغ</th>
+                        <th>الطريقة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in paiements %}
+                    <tr>
+                        <td>{{ p.date_paiement.strftime('%Y-%m-%d') }}</td>
+                        <td><strong style="color: #27ae60;">{{ "%.2f"|format(p.montant) }} DH</strong></td>
+                        <td>{{ p.methode }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center; color: #888;">لا توجد مدفوعات.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

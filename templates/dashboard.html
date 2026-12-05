@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}لوحة التحكم - المدير{% endblock %}
+{% block header_title %}🏠 لوحة التحكم{% endblock %}
+
+{% block content %}
+<h2 class="page-title">مرحباً بك، {{ current_user.username }} 👋</h2>
+<p class="page-subtitle">إليك ملخص سريع لحالة النظام</p>
+
+<div class="cards-grid">
+    <div class="stat-card" style="border-top: 4px solid #2e86de;">
+        <div class="stat-icon">📦</div>
+        <div class="stat-label">المنتجات</div>
+        <a href="{{ url_for('produits') }}" class="btn btn-primary" style="margin-top:10px; padding: 8px 16px; font-size:14px;">إدارة</a>
+    </div>
+    <div class="stat-card" style="border-top: 4px solid #16a085;">
+        <div class="stat-icon">🏢</div>
+        <div class="stat-label">الوسطاء (Tiers)</div>
+        <a href="{{ url_for('gerer_tiers') }}" class="btn btn-primary" style="background:#16a085; margin-top:10px; padding: 8px 16px; font-size:14px;">إدارة</a>
+    </div>
+    <div class="stat-card" style="border-top: 4px solid #9b59b6;">
+        <div class="stat-icon">👥</div>
+        <div class="stat-label">العملاء</div>
+        <a href="{{ url_for('clients') }}" class="btn btn-primary" style="background:#9b59b6; margin-top:10px; padding: 8px 16px; font-size:14px;">إدارة</a>
+    </div>
+    <div class="stat-card" style="border-top: 4px solid #e67e22;">
+        <div class="stat-icon">🧾</div>
+        <div class="stat-label">فاتورة بيع/شراء</div>
+        <a href="{{ url_for('nouvelle_facture') }}" class="btn btn-primary" style="background:#e67e22; margin-top:10px; padding: 8px 16px; font-size:14px;">فتح</a>
+    </div>
+</div>
+{% endblock %}

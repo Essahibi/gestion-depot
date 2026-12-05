@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="hero">
+        <div class="hero-card login-card">
+            <div class="icon">🔐</div>
+            <h1>تسجيل الدخول</h1>
+            <p class="subtitle">Gestion Dépôt & Consignation</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" class="login-form">
+                <label>اسم المستخدم</label>
+                <input type="text" name="username" required autofocus>
+
+                <label>كلمة السر</label>
+                <input type="password" name="password" required>
+
+                <button type="submit" class="btn btn-primary btn-full">دخول</button>
+            </form>
+
+            <p class="hint">الحساب الافتراضي: admin / admin123</p>
+        </div>
+    </div>
+</body>
+</html>

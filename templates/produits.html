@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}المنتجات{% endblock %}
+{% block header_title %}📦 إدارة المنتجات{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title">قائمة المنتجات</h2>
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ url_for('importer_produits') }}" class="btn btn-primary" style="background: #8e44ad;">📄 استيراد Excel</a>
+        <a href="{{ url_for('ajouter_produit') }}" class="btn btn-primary">➕ إضافة منتج</a>
+    </div>
+</div>
+
+{% if produits %}
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>الصورة</th>
+                <th>Produit</th>
+                <th>Désignation</th>
+                <th>Famille</th>
+                <th>Prix Promo</th>
+                <th>Prix Vente</th>
+                <th>المخزون الخاص</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in produits %}
+            <tr>
+                <td>
+                    {% if p.image %}
+                        <img src="{{ url_for('static', filename='images/' + p.image) }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px;">
+                    {% else %}
+                        <span style="font-size: 20px;">📦</span>
+                    {% endif %}
+                </td>
+                <td><code>{{ p.produit }}</code></td>
+                <td>{{ p.designation or '—' }}</td>
+                <td>{{ p.famille or '—' }}</td>
+                <td>{{ "%.2f"|format(p.prix_promo) }} DH</td>
+                <td>{{ "%.2f"|format(p.prix_vente) }} DH</td>
+                <td><strong style="color: #2e86de;">{{ p.quantite_propre }}</strong></td>
+                <td class="actions-cell">
+                    <a href="{{ url_for('modifier_produit', id=p.id) }}" class="btn-icon" title="تعديل">✏️</a>
+                    <a href="{{ url_for('supprimer_produit', id=p.id) }}" onclick="return confirm('حذف {{ p.produit }}؟')" class="btn-icon danger" title="حذف">🗑️</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <p>لا توجد منتجات بعد.</p>
+    <a href="{{ url_for('ajouter_produit') }}" class="btn btn-primary">➕ إضافة أول منتج</a>
+</div>
+{% endif %}
+{% endblock %}
