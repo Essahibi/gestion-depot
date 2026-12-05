@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}الفواتير{% endblock %}
+{% block header_title %}🧾 قائمة الفواتير{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2 class="page-title">سجل الفواتير</h2>
+    <a href="{{ url_for('nouvelle_facture') }}" class="btn btn-primary">➕ فاتورة جديدة</a>
+</div>
+
+{% if factures %}
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>رقم الفاتورة</th>
+                <th>التاريخ</th>
+                <th>العميل</th>
+                <th>النوع</th>
+                <th>الحالة</th>
+                <th>المجموع</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in factures %}
+            <tr>
+                <td><strong>{{ f.numero }}</strong></td>
+                <td>{{ f.date_facture.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ f.client.nom if f.client else 'زبون نقدي' }}</td>
+                <td>
+                    {% if f.type == 'VENTE' %}
+                        <span style="color: #27ae60; font-weight: bold;">بيع</span>
+                    {% else %}
+                        <span style="color: #e67e22; font-weight: bold;">شراء</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if f.statut == 'Payée' %}
+                        <span style="background: #d5f4e6; color: #1e8449; padding: 4px 8px; border-radius: 6px; font-size: 12px;">مدفوعة</span>
+                    {% else %}
+                        <span style="background: #fadbd8; color: #a93226; padding: 4px 8px; border-radius: 6px; font-size: 12px;">آجلة</span>
+                    {% endif %}
+                </td>
+                <td><strong style="color: #2e86de;">{{ "%.2f"|format(f.total) }} DH</strong></td>
+                <td>
+                    <a href="{{ url_for('detail_facture', id=f.id) }}" class="btn btn-primary" style="padding: 5px 10px; font-size: 13px;">👁️ عرض التفاصيل</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <p>لا توجد فواتير مسجلة بعد.</p>
+    <a href="{{ url_for('nouvelle_facture') }}" class="btn btn-primary">➕ إنشاء أول فاتورة</a>
+</div>
+{% endif %}
+{% endblock %}

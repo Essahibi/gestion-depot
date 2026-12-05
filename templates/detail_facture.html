@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}تفاصيل الفاتورة{% endblock %}
+{% block header_title %}🧾 تفاصيل الفاتورة: {{ facture.numero }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+    <a href="{{ url_for('liste_factures') }}" class="btn btn-secondary-dark">← عودة للفواتير</a>
+    <button onclick="window.print()" class="btn btn-primary" style="background: #2e86de;">🖨️ طباعة الفاتورة</button>
+</div>
+
+<div class="form-card" style="margin-bottom: 30px;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+            <p style="color: #666; font-size: 14px;">رقم الفاتورة:</p>
+            <h3>{{ facture.numero }}</h3>
+        </div>
+        <div>
+            <p style="color: #666; font-size: 14px;">التاريخ:</p>
+            <h3>{{ facture.date_facture.strftime('%Y-%m-%d %H:%M') }}</h3>
+        </div>
+        <div>
+            <p style="color: #666; font-size: 14px;">العميل:</p>
+            <h3>{{ facture.client.nom if facture.client else 'زبون نقدي' }}</h3>
+        </div>
+        <div>
+            <p style="color: #666; font-size: 14px;">الحالة:</p>
+            <h3>
+                {% if facture.statut == 'Payée' %}
+                    <span style="color: #27ae60;">مدفوعة نقداً</span>
+                {% else %}
+                    <span style="color: #c0392b;">آجلة</span>
+                {% endif %}
+            </h3>
+        </div>
+    </div>
+</div>
+
+<h3 style="margin-bottom: 15px;">🛒 المنتجات المدرجة في الفاتورة</h3>
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>المنتج (Produit)</th>
+                <th>الوصف (Désignation)</th>
+                <th>الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>المجموع الفرعي</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in facture.lignes %}
+            <tr>
+                <td><code>{{ ligne.produit.produit }}</code></td>
+                <td>{{ ligne.produit.designation or '—' }}</td>
+                <td>{{ ligne.quantite }}</td>
+                <td>{{ "%.2f"|format(ligne.prix_unitaire) }} DH</td>
+                <td><strong>{{ "%.2f"|format(ligne.sous_total) }} DH</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="text-align: left; margin-top: 20px;">
+    <h2 style="color: #27ae60;">المجموع الإجمالي: {{ "%.2f"|format(facture.total) }} DH</h2>
+</div>
+{% endblock %}

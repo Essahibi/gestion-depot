@@ -489,6 +489,26 @@ def solde_tiers(id):
                            mouvements=MouvementTiers.query.filter_by(tiers_id=id).order_by(MouvementTiers.date_mouvement.desc()).all(),
                            paiements=Paiement.query.filter_by(tiers_id=id).order_by(Paiement.date_paiement.desc()).all())
 
+# ============ عرض قائمة الفواتير ============
+@app.route("/factures")
+@login_required
+def liste_factures():
+    if current_user.role != "admin": return redirect(url_for("dashboard"))
+    
+    # جلب كل الفواتير مرتبة من الأحدث للأقدم
+    factures = Facture.query.order_by(Facture.date_facture.desc()).all()
+    return render_template("liste_factures.html", factures=factures)
+
+
+# ============ عرض تفاصيل فاتورة معينة ============
+@app.route("/facture/<int:id>")
+@login_required
+def detail_facture(id):
+    if current_user.role != "admin": return redirect(url_for("dashboard"))
+    
+    facture = Facture.query.get_or_404(id)
+    return render_template("detail_facture.html", facture=facture)
+
 def creer_admin_si_absent():
     if not Utilisateur.query.filter_by(username="admin").first():
         admin = Utilisateur(username="admin", role="admin")
